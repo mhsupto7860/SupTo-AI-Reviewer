@@ -9,7 +9,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: supto-ai-review-\${{ github.event.pull_request.number }}
+  group: supto-ai-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
       - name: Check out trusted default branch only
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.repository.default_branch }}
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
       - name: Set up Python
@@ -35,9 +35,9 @@ jobs:
 
       - name: Check AI configuration
         env:
-          AI_API_KEY: \${{ secrets.AI_API_KEY }}
-          AI_BASE_URL: \${{ vars.AI_BASE_URL }}
-          AI_MODEL: \${{ vars.AI_MODEL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
         run: |
           if [ -z "$AI_API_KEY" ]; then
             echo "::error::Add AI_API_KEY under Settings > Secrets and variables > Actions."
@@ -47,10 +47,10 @@ jobs:
 
       - name: Generate and post AI review
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          PR_NUMBER: \${{ github.event.pull_request.number }}
-          AI_API_KEY: \${{ secrets.AI_API_KEY }}
-          AI_BASE_URL: \${{ vars.AI_BASE_URL }}
-          AI_MODEL: \${{ vars.AI_MODEL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
         run: python src/review.py
