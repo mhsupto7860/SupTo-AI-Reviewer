@@ -1,24 +1,38 @@
 # SupTo AI Reviewer
 
-AI-powered GitHub Pull Request review assistant. It summarizes pull requests and flags potential bugs, security concerns, and maintainability issues.
+AI-powered GitHub Pull Request review bot. When a pull request is opened, reopened, marked ready, or receives new commits, the bot reviews its changed code and publishes a summary plus actionable findings.
 
-> **Status:** Early MVP. Test with non-sensitive code before enabling on important repositories.
+## What it does
 
-## Features
-- Runs when a pull request is opened, reopened, marked ready, or updated with new commits.
-- Reads changed-file patches only; it never checks out or executes PR-head code.
-- Produces a concise summary and prioritized findings.
-- Updates its existing PR comment instead of posting a new comment on every push.
-- Uses an OpenAI-compatible chat-completions API. Gemini is the default provider.
+- Automatically reviews PRs on opened, reopened, ready-for-review, and synchronize events.
+- Produces a PR summary, prioritized findings, evidence, impact, and suggested fixes.
+- Adds inline review comments only when the AI finding points to a line that is actually added in the PR diff.
+- Updates one persistent summary comment on subsequent runs.
+- Reports files that could not be reviewed because they are binary, generated, lack a text patch, or exceed review limits.
+- Uses an OpenAI-compatible chat-completions API; Gemini is the default provider.
 
-## Reuse in another repository
+## Quick setup in this repository
 
-The reusable workflow is published at `mhsupto7860/SupTo-AI-Reviewer/.github/workflows/reusable-review.yml@main`.
+1. Create an API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
+2. Open repository **Settings → Secrets and variables → Actions → Secrets**.
+3. Add a repository secret named \`AI_API_KEY\`.
+4. Optionally add repository variables \`AI_BASE_URL\` and \`AI_MODEL\` to override defaults.
+5. Ensure GitHub Actions is enabled.
 
-1. Add a repository Actions secret named `AI_API_KEY` in the repository you want reviewed.
-2. Add this file as `.github/workflows/ai-review.yml` in that repository:
+Defaults:
+- \`AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai\`
+- \`AI_MODEL=gemini-3.5-flash\`
 
-```yaml
+Check Google AI Studio for current model availability and quota. If a model/provider does not support JSON chat-completion output, choose a compatible model/provider.
+
+## Use it in another repository
+
+The reusable workflow is published at \`mhsupto7860/SupTo-AI-Reviewer/.github/workflows/reusable-review.yml@main\`.
+
+1. Add the \`AI_API_KEY\` Actions secret in the target repository.
+2. Add this workflow as \`.github/workflows/ai-review.yml\`:
+
+\`\`\`yaml
 name: AI Pull Request Review
 
 on:
@@ -34,43 +48,45 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     uses: mhsupto7860/SupTo-AI-Reviewer/.github/workflows/reusable-review.yml@main
     with:
-      pr_number: ${{ github.event.pull_request.number }}
+      pr_number: \${{ github.event.pull_request.number }}
     secrets:
-      AI_API_KEY: ${{ secrets.AI_API_KEY }}
-      AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
-      AI_MODEL: ${{ secrets.AI_MODEL }}
-```
+      AI_API_KEY: \${{ secrets.AI_API_KEY }}
+      AI_BASE_URL: \${{ secrets.AI_BASE_URL }}
+      AI_MODEL: \${{ secrets.AI_MODEL }}
+\`\`\`
 
-3. Enable GitHub Actions. Optional repository secrets `AI_BASE_URL` and `AI_MODEL` can override the defaults. The caller workflow deliberately skips fork-originated PRs; do not pass API secrets to untrusted code.
+3. Enable Actions. The optional provider settings can be configured as repository secrets in the caller repository.
 
-The reusable workflow checks out only this project's trusted `main` branch, runs its unit tests, then reviews the caller repository's PR through GitHub's API. It never checks out or executes the PR head.
+The reusable workflow checks out only this trusted reviewer's main branch and reads the target PR through GitHub's API. It never checks out or executes the PR head.
 
-## Configure Gemini
-1. Create an API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
-2. In this repository open **Settings → Secrets and variables → Actions → Secrets**.
-3. Add a repository secret named `AI_API_KEY` and paste the key.
-4. Under **Variables**, optionally add:
-   - `AI_BASE_URL`: `https://generativelanguage.googleapis.com/v1beta/openai`
-   - `AI_MODEL`: `gemini-3.5-flash`
-5. Ensure GitHub Actions is enabled.
+## Events and security
 
-If the two variables are omitted, the script defaults to the Gemini endpoint and model shown above. Check Google AI Studio for current model access and quota limits.
+- PR opened/reopened/ready/synchronize events trigger a review. A push to a branch with an open PR generates a PR \`synchronize\` event and is reviewed automatically.
+- Fork-originated PRs are skipped by default. Do not pass AI secrets to untrusted fork code.
+- The workflow requests \`contents: read\` and \`pull-requests: write\` only.
+- The reviewer does not approve, merge, or modify source code.
+- Repository text and diffs are treated as untrusted prompt input. Findings are suggestions and must be checked by a human.
 
-**Privacy note:** Gemini API free-tier data handling may differ from paid-tier handling. Review Google's current terms before sending confidential or sensitive source code.
+## Limits
 
-## Fork pull requests and workflow security
-Fork-originated PRs are skipped by default. The workflow uses the unprivileged `pull_request` event, checks out only the trusted default branch for its review script, and never checks out or executes PR-head code. It requests only the permissions listed below.
+- Reviews at most 300 changed files and 35,000 patch characters per run.
+- Files without a GitHub text patch and files too large for the remaining diff budget are listed as coverage limitations.
+- Inline comments are limited to validated added lines and up to 50 findings per review.
+- The bot reviews the PR diff, not the entire repository or runtime behavior.
+- AI output can be wrong or incomplete; this is not a security certification.
 
-## Permissions
-The workflow requests only `contents: read` and `pull-requests: write`. It does not approve, merge, or modify source code.
+## Local checks
 
-## Local syntax check
-```bash
+\`\`\`bash
 pip install -r requirements.txt
-python -m compileall -q src
-```
+python -m unittest discover -s tests -v
+python -m compileall -q src tests
+\`\`\`
 
-AI findings are suggestions, not proof. The bot is not a security certification and does not replace human review. Large diffs and files without text patches may be omitted.
+## Privacy
+
+Source diffs are sent to the configured AI provider. Review that provider's current data-use terms before enabling the bot on confidential or sensitive repositories.
 
 ## License
+
 MIT
