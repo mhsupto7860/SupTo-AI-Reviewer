@@ -11,6 +11,40 @@ AI-powered GitHub Pull Request review assistant. It summarizes pull requests and
 - Updates its existing PR comment instead of posting a new comment on every push.
 - Uses an OpenAI-compatible chat-completions API. Gemini is the default provider.
 
+## Reuse in another repository
+
+The reusable workflow is published at `mhsupto7860/SupTo-AI-Reviewer/.github/workflows/reusable-review.yml@main`.
+
+1. Add a repository Actions secret named `AI_API_KEY` in the repository you want reviewed.
+2. Add this file as `.github/workflows/ai-review.yml` in that repository:
+
+```yaml
+name: AI Pull Request Review
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    uses: mhsupto7860/SupTo-AI-Reviewer/.github/workflows/reusable-review.yml@main
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+    secrets:
+      AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+      AI_MODEL: ${{ secrets.AI_MODEL }}
+```
+
+3. Enable GitHub Actions. Optional repository secrets `AI_BASE_URL` and `AI_MODEL` can override the defaults. The caller workflow deliberately skips fork-originated PRs; do not pass API secrets to untrusted code.
+
+The reusable workflow checks out only this project's trusted `main` branch, runs its unit tests, then reviews the caller repository's PR through GitHub's API. It never checks out or executes the PR head.
+
 ## Configure Gemini
 1. Create an API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
 2. In this repository open **Settings → Secrets and variables → Actions → Secrets**.
