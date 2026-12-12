@@ -2,25 +2,33 @@
 
 AI-powered GitHub Pull Request review assistant. It summarizes pull requests and flags potential bugs, security concerns, and maintainability issues.
 
-> **Status:** Early MVP. AI review requires an OpenAI-compatible API endpoint and API key configured as GitHub Actions secrets.
+> **Status:** Early MVP. Test with non-sensitive code before enabling on important repositories.
 
 ## Features
-- Runs when a pull request is opened, reopened, or synchronized.
-- Reads changed-file patches; does not check out or execute PR code.
+- Runs when a pull request is opened, reopened, marked ready, or updated with new commits.
+- Reads changed-file patches only; it never checks out or executes PR-head code.
 - Produces a concise summary and prioritized findings.
-- Posts one review report as a PR conversation comment.
-- Supports OpenAI-compatible chat-completions providers.
+- Updates its existing PR comment instead of posting a new comment on every push.
+- Uses an OpenAI-compatible chat-completions API. Gemini is the default provider.
 
-## Setup
-1. Open **Settings → Secrets and variables → Actions**.
-2. Add secret `AI_API_KEY`.
-3. Add variables `AI_BASE_URL` (for example, `https://api.openai.com/v1`) and `AI_MODEL` (a model supported by your provider).
-4. Ensure GitHub Actions is enabled.
+## Configure Gemini (free tier available)
+1. Create an API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
+2. In this repository open **Settings → Secrets and variables → Actions → Secrets**.
+3. Add a repository secret named `AI_API_KEY` and paste the key.
+4. Under **Variables**, optionally add:
+   - `AI_BASE_URL`: `https://generativelanguage.googleapis.com/v1beta/openai`
+   - `AI_MODEL`: `gemini-2.5-flash`
+5. Ensure GitHub Actions is enabled.
 
-The workflow uses the built-in `GITHUB_TOKEN`. Fork-originated PRs are skipped by default because repository secrets are not available safely to them.
+If the two variables are omitted, the workflow code defaults to the Gemini endpoint and model shown above. Model availability and free quotas can change; check your AI Studio usage page.
+
+**Privacy note:** Gemini's free tier may use submitted content to improve Google's products. Do not send confidential, private, or sensitive source code unless you have reviewed the provider's current data terms and have permission to do so.
+
+## Fork pull requests
+Fork-originated PRs are skipped by default because repository secrets are not made available to them. This is intentional. The workflow uses `pull_request_target`, checks out only the trusted default branch, and never checks out or executes PR-head code.
 
 ## Permissions
-The workflow requests `contents: read` and `pull-requests: write`. It never approves, merges, or modifies code.
+The workflow requests only `contents: read` and `pull-requests: write`. It does not approve, merge, or modify source code.
 
 ## Local syntax check
 ```bash
@@ -28,7 +36,7 @@ pip install -r requirements.txt
 python -m compileall -q src
 ```
 
-AI findings are suggestions, not proof. Always verify them. Large diffs are truncated to control context size and cost.
+AI findings are suggestions, not proof. The bot is not a security certification and does not replace human review. Large diffs and files without text patches may be omitted.
 
 ## License
 MIT
