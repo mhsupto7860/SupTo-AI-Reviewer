@@ -1,11 +1,11 @@
 name: SupTo AI PR Review
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
 
-# This privileged event is safe here only because we check out trusted base-branch
-# code and never check out, import, or execute code from the PR head.
+# Use the unprivileged pull_request event. The job checks out only trusted
+# default-branch code; it never checks out or executes PR-head code.
 permissions:
   contents: read
   pull-requests: write
