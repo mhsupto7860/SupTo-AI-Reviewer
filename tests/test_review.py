@@ -29,6 +29,7 @@ class BuildDiffTests(unittest.TestCase):
                 {"filename": "large.txt", "patch": "x" * 100}
             ])
             self.assertLessEqual(len(diff), 30)
+            self.assertEqual(diff, "")
             self.assertEqual(omitted, ["large.txt"])
         finally:
             review.MAX_DIFF_CHARS = original_limit
