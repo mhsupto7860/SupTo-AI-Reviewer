@@ -1,2 +1,2 @@
 Harmless smoke test file. No executable code.
-Trigger check updated after AI model fix.
+Trigger check after checkout ref fix.
