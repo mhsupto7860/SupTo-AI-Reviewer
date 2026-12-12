@@ -20,12 +20,12 @@ AI-powered GitHub Pull Request review assistant. It summarizes pull requests and
    - `AI_MODEL`: `gemini-2.5-flash`
 5. Ensure GitHub Actions is enabled.
 
-If the two variables are omitted, the workflow code defaults to the Gemini endpoint and model shown above. Model availability and free quotas can change; check your AI Studio usage page.
+If the two variables are omitted, the script defaults to the Gemini endpoint and model shown above. Model availability and free quotas can change; check your AI Studio usage page.
 
 **Privacy note:** Gemini's free tier may use submitted content to improve Google's products. Do not send confidential, private, or sensitive source code unless you have reviewed the provider's current data terms and have permission to do so.
 
-## Fork pull requests
-Fork-originated PRs are skipped by default because repository secrets are not made available to them. The workflow uses the unprivileged `pull_request` event, checks out only the trusted default branch for its review script, and never checks out or executes PR-head code. The workflow requests only the permissions listed below.
+## Fork pull requests and workflow security
+Fork-originated PRs are skipped by default. The workflow uses `pull_request_target` so repository secrets can be accessed for same-repository PRs. This event is privileged: the workflow therefore checks out only the trusted default branch, never checks out or executes PR-head code, and treats all PR metadata and diff text as untrusted input. Do not change this checkout behavior. It requests only the permissions listed below.
 
 ## Permissions
 The workflow requests only `contents: read` and `pull-requests: write`. It does not approve, merge, or modify source code.
