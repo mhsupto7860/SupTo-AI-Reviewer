@@ -1,0 +1,1 @@
+Harmless fixture to verify reusable workflow invocation.\n
