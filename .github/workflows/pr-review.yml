@@ -1,11 +1,11 @@
 name: SupTo AI PR Review
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review]
 
-# Use the unprivileged pull_request event. The job checks out only trusted
-# default-branch code; it never checks out or executes PR-head code.
+# This privileged event is safe here only because the workflow checks out
+# trusted default-branch code and NEVER checks out or executes PR-head code.
 permissions:
   contents: read
   pull-requests: write
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   review:
-    # Secrets are not exposed to fork PRs; skip them explicitly.
+    # Only same-repository PRs receive the AI secret.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
