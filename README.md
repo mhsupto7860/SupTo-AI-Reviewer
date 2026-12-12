@@ -25,7 +25,7 @@ If the two variables are omitted, the workflow code defaults to the Gemini endpo
 **Privacy note:** Gemini's free tier may use submitted content to improve Google's products. Do not send confidential, private, or sensitive source code unless you have reviewed the provider's current data terms and have permission to do so.
 
 ## Fork pull requests
-Fork-originated PRs are skipped by default because repository secrets are not made available to them. This is intentional. The workflow uses `pull_request_target`, checks out only the trusted default branch, and never checks out or executes PR-head code.
+Fork-originated PRs are skipped by default because repository secrets are not made available to them. The workflow uses the unprivileged `pull_request` event, checks out only the trusted default branch for its review script, and never checks out or executes PR-head code.
 
 ## Permissions
 The workflow requests only `contents: read` and `pull-requests: write`. It does not approve, merge, or modify source code.
@@ -40,6 +40,3 @@ AI findings are suggestions, not proof. The bot is not a security certification 
 
 ## Test change
 This is a test change for SupTo AI Reviewer.
-
-## License
-MIT
