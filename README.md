@@ -25,7 +25,7 @@ If the two variables are omitted, the script defaults to the Gemini endpoint and
 **Privacy note:** Gemini API free-tier data handling may differ from paid-tier handling. Review Google's current terms before sending confidential or sensitive source code.
 
 ## Fork pull requests and workflow security
-Fork-originated PRs are skipped by default. The workflow uses \`pull_request_target\` so repository secrets can be accessed for same-repository PRs. This event is privileged: the workflow therefore checks out only the trusted default branch, never checks out or executes PR-head code, and treats all PR metadata and diff text as untrusted input. Do not change this checkout behavior. It requests only the permissions listed below.
+Fork-originated PRs are skipped by default. The workflow uses the unprivileged \`pull_request\` event, checks out only the trusted default branch for its review script, and never checks out or executes PR-head code. It requests only the permissions listed below.
 
 ## Permissions
 The workflow requests only \`contents: read\` and \`pull-requests: write\`. It does not approve, merge, or modify source code.
