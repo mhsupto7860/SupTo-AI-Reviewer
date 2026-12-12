@@ -173,11 +173,8 @@ def main() -> int:
     repo = required_env("GITHUB_REPOSITORY")
     pr_number = required_env("PR_NUMBER")
     api_key = required_env("AI_API_KEY")
-    base_url = os.getenv(
-        "AI_BASE_URL",
-        "https://generativelanguage.googleapis.com/v1beta/openai",
-    ).strip()
-    model = os.getenv("AI_MODEL", "gemini-2.5-flash").strip()
+    base_url = (os.getenv("AI_BASE_URL") or "https://generativelanguage.googleapis.com/v1beta/openai").strip()
+    model = (os.getenv("AI_MODEL") or "gemini-2.5-flash").strip()
     if not base_url or not model:
         raise RuntimeError("AI_BASE_URL and AI_MODEL must not be empty.")
 
