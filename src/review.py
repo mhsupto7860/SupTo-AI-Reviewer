@@ -59,18 +59,14 @@ def build_diff(files: list[dict[str, Any]]) -> tuple[str, list[str]]:
         if not patch:
             omitted.append(filename)
             continue
-        chunk = f"\n\n### File: {filename}\n{patch}"
+        chunk = f"\\n\\n### File: {filename}\\n{patch}"
         remaining = MAX_DIFF_CHARS - used
-        if remaining <= 0:
+        # Never send a partial patch: truncated hunks can mislead the model.
+        if remaining <= 0 or len(chunk) > remaining:
             omitted.append(filename)
             continue
-        if len(chunk) > remaining:
-            chunks.append(chunk[:remaining])
-            omitted.append(filename)
-            used = MAX_DIFF_CHARS
-        else:
-            chunks.append(chunk)
-            used += len(chunk)
+        chunks.append(chunk)
+        used += len(chunk)
     return "".join(chunks), omitted
 
 
