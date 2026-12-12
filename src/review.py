@@ -173,7 +173,7 @@ def post_inline_review(repo: str, pr_number: str, token: str, commit_id: str,
     comments = []
     for item in review.get("findings", []):
         path, line = item.get("file"), item.get("line")
-        if not isinstance(path, str) or not isinstance(line, int):
+        if not isinstance(path, str) or type(line) is not int:
             continue
         if line not in valid_lines.get(path, set()):
             continue
@@ -215,7 +215,7 @@ def main() -> int:
     valid_lines = added_lines_by_file(files)
     review["findings"] = [f for f in review.get("findings", [])
         if isinstance(f, dict) and isinstance(f.get("file"), str)
-        and isinstance(f.get("line"), int)
+        and type(f.get("line")) is int
         and f["line"] in valid_lines.get(f["file"], set())]
     post_or_update_comment(repo, pr_number, token, format_report(review, omitted))
     commit_id = pr.get("head", {}).get("sha")
