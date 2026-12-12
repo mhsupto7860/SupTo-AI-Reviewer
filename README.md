@@ -38,5 +38,8 @@ python -m compileall -q src
 
 AI findings are suggestions, not proof. The bot is not a security certification and does not replace human review. Large diffs and files without text patches may be omitted.
 
+## Test change
+This is a test change for SupTo AI Reviewer.
+
 ## License
 MIT
