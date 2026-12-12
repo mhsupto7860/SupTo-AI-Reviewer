@@ -8,52 +8,13 @@ permissions:
   contents: read
   pull-requests: write
 
-concurrency:
-  group: supto-ai-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   review:
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check out trusted default branch only
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install --disable-pip-version-check -r requirements.txt
-
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -v
-
-      - name: Check AI configuration
-        env:
-          AI_API_KEY: ${{ secrets.AI_API_KEY }}
-          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
-          AI_MODEL: ${{ vars.AI_MODEL }}
-        run: |
-          if [ -z "$AI_API_KEY" ]; then
-            echo "::error::Add AI_API_KEY under Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-          echo "AI provider configuration detected."
-
-      - name: Generate and post AI review
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          AI_API_KEY: ${{ secrets.AI_API_KEY }}
-          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
-          AI_MODEL: ${{ vars.AI_MODEL }}
-        run: python src/review.py
+    uses: mhsupto7860/SupTo-AI-Reviewer/.github/workflows/reusable-review.yml@main
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+    secrets:
+      AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+      AI_MODEL: ${{ vars.AI_MODEL }}
