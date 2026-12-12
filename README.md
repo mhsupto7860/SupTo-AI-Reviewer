@@ -48,10 +48,10 @@ The reusable workflow checks out only this project's trusted `main` branch, runs
 ## Configure Gemini
 1. Create an API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
 2. In this repository open **Settings → Secrets and variables → Actions → Secrets**.
-3. Add a repository secret named \`AI_API_KEY\` and paste the key.
+3. Add a repository secret named `AI_API_KEY` and paste the key.
 4. Under **Variables**, optionally add:
-   - \`AI_BASE_URL\`: \`https://generativelanguage.googleapis.com/v1beta/openai\`
-   - \`AI_MODEL\`: \`gemini-3.5-flash\`
+   - `AI_BASE_URL`: `https://generativelanguage.googleapis.com/v1beta/openai`
+   - `AI_MODEL`: `gemini-3.5-flash`
 5. Ensure GitHub Actions is enabled.
 
 If the two variables are omitted, the script defaults to the Gemini endpoint and model shown above. Check Google AI Studio for current model access and quota limits.
@@ -59,16 +59,16 @@ If the two variables are omitted, the script defaults to the Gemini endpoint and
 **Privacy note:** Gemini API free-tier data handling may differ from paid-tier handling. Review Google's current terms before sending confidential or sensitive source code.
 
 ## Fork pull requests and workflow security
-Fork-originated PRs are skipped by default. The workflow uses the unprivileged \`pull_request\` event, checks out only the trusted default branch for its review script, and never checks out or executes PR-head code. It requests only the permissions listed below.
+Fork-originated PRs are skipped by default. The workflow uses the unprivileged `pull_request` event, checks out only the trusted default branch for its review script, and never checks out or executes PR-head code. It requests only the permissions listed below.
 
 ## Permissions
-The workflow requests only \`contents: read\` and \`pull-requests: write\`. It does not approve, merge, or modify source code.
+The workflow requests only `contents: read` and `pull-requests: write`. It does not approve, merge, or modify source code.
 
 ## Local syntax check
-\`\`\`bash
+```bash
 pip install -r requirements.txt
 python -m compileall -q src
-\`\`\`
+```
 
 AI findings are suggestions, not proof. The bot is not a security certification and does not replace human review. Large diffs and files without text patches may be omitted.
 
